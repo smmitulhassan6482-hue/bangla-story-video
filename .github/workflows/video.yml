@@ -1,0 +1,29 @@
+name: Make Bangla Story Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install required libraries
+        run: |
+          pip install edge-tts moviepy requests
+
+      - name: Generate Video
+        run: python main.py
+
+      - name: Upload Video File
+        uses: actions/upload-artifact@v4
+        with:
+          name: bangla-story-short
+          path: bangla_story_short.mp4
