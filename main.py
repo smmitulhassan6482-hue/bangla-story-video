@@ -5,7 +5,6 @@ import requests
 import edge_tts
 from moviepy import ImageClip, AudioFileClip, concatenate_videoclips
 
-# আপনার গল্পের দৃশ্য ও সংলাপ (প্রতিবার নতুন গল্পের জন্য শুধু এই অংশটুকু পরিবর্তন করবেন)
 story_scenes = [
     {
         "text": "পুরনো ঢাকার এক গলিতে থাকতেন এক রহস্যময় ঘড়ি কারিগর। তার দোকানে ছিল এমন এক অদ্ভুত ঘড়ি, যার কাঁটা ঘুরালে জীবনের কষ্টের সময়গুলো মুহূর্তেই পার হয়ে যেত।",
@@ -25,26 +24,22 @@ story_scenes = [
     }
 ]
 
-
-VOICE = "bn-BD-NabanitaNeural" # বাংলাদেশি মেয়েদের কণ্ঠ (ছেলেদের কণ্ঠের জন্য: bn-BD-PradeepNeural)
+VOICE = "bn-BD-PradeepNeural"
 
 async def create_scene(index, scene):
     audio_file = f"audio_{index}.mp3"
     image_file = f"image_{index}.jpg"
     
-    # ১. বাংলা ভয়েসওভার তৈরি
     communicate = edge_tts.Communicate(scene["text"], VOICE)
     await communicate.save(audio_file)
     
-    # ২. গল্পের দৃশ্য অনুযায়ী ফ্রি AI ছবি তৈরি
     encoded_prompt = urllib.parse.quote(scene["image_prompt"])
     image_url = f"https://pollinations.ai{encoded_prompt}?width=1080&height=1920&nologo=true"
     
-    img_data = requests.get(image_url, timeout=60).content
+    response = requests.get(image_url, timeout=60)
     with open(image_file, 'wb') as f:
-        f.write(img_data)
+        f.write(response.content)
         
-    # ৩. ছবি ও অডিও জুড়ে ভিডিও ক্লিপ তৈরি
     audio_clip = AudioFileClip(audio_file)
     image_clip = ImageClip(image_file).with_duration(audio_clip.duration)
     video_clip = image_clip.with_audio(audio_clip)
